@@ -1,0 +1,382 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Header from '../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { calculateReadingTime, sortPosts } from '../utils/blogUtils';
+
+const posts = sortPosts(await getCollection('blog'));
+
+// Extract unique categories
+const categories = Array.from(new Set(posts.map(p => p.data.category).filter(Boolean)));
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style>
+			/* 3-Column Grid Layout */
+			.three-col-grid {
+				display: grid;
+				grid-template-columns: 1fr;
+				gap: 2.5rem;
+			}
+
+			@media (min-width: 1024px) {
+				.three-col-grid {
+					grid-template-columns: 240px minmax(0, 1fr) 280px;
+					gap: 2rem;
+					align-items: start;
+				}
+			}
+
+			/* Sticky Sidebars */
+			.sidebar-col {
+				position: sticky;
+				top: 2rem;
+			}
+
+			.sidebar-title {
+				font-family: var(--font-sans);
+				font-size: 0.82rem;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.08em;
+				color: var(--text-muted);
+				margin: 0 0 1rem 0;
+				padding-bottom: 0.4rem;
+				border-bottom: 1px solid var(--border-color);
+			}
+
+			/* Left Column: Jump List & Category Filter */
+			.jump-list {
+				list-style: none;
+				padding: 0;
+				margin: 0 0 2rem 0;
+			}
+			.jump-item {
+				margin-bottom: 0.6rem;
+			}
+			.jump-link {
+				font-family: var(--font-sans);
+				font-size: 0.88rem;
+				color: var(--text-secondary);
+				text-decoration: none;
+				display: flex;
+				flex-direction: column;
+				transition: color 0.15s ease;
+			}
+			.jump-link:hover {
+				color: var(--accent);
+			}
+			.jump-date {
+				font-size: 0.75rem;
+				color: var(--text-muted);
+			}
+
+			.category-filter-list {
+				display: flex;
+				flex-direction: column;
+				gap: 0.35rem;
+			}
+			.filter-btn {
+				font-family: var(--font-sans);
+				font-size: 0.85rem;
+				font-weight: 500;
+				padding: 0.4rem 0.75rem;
+				border-radius: 6px;
+				border: 1px solid var(--border-color);
+				background: var(--bg-primary);
+				color: var(--text-secondary);
+				cursor: pointer;
+				text-align: left;
+				transition: all 0.15s ease;
+			}
+			.filter-btn:hover,
+			.filter-btn.active {
+				background: var(--text-primary);
+				color: var(--bg-primary);
+				border-color: var(--text-primary);
+			}
+
+			/* Middle Column: Articles Feed */
+			.intro {
+				margin-bottom: 2rem;
+			}
+			.intro h1 {
+				margin-top: 0;
+				font-size: 2.1rem;
+				margin-bottom: 0.5rem;
+			}
+			.intro p {
+				color: var(--text-secondary);
+				font-size: 1.05rem;
+				line-height: 1.6;
+				margin-bottom: 0;
+			}
+
+			.post-list {
+				list-style: none;
+				padding: 0;
+				margin: 0;
+			}
+			.post-item {
+				margin-bottom: 2.25rem;
+				padding-bottom: 2rem;
+				border-bottom: 1px solid var(--border-color);
+				transition: opacity 0.2s ease;
+			}
+			.post-item:last-child {
+				border-bottom: none;
+			}
+			.post-item.hidden {
+				display: none;
+			}
+			.post-link {
+				text-decoration: none;
+				display: block;
+			}
+			.post-meta {
+				font-family: var(--font-sans);
+				font-size: 0.82rem;
+				color: var(--text-muted);
+				display: flex;
+				align-items: center;
+				flex-wrap: wrap;
+				gap: 0.5rem;
+				margin-bottom: 0.5rem;
+			}
+			.category-badge {
+				font-size: 0.73rem;
+				font-weight: 600;
+				text-transform: uppercase;
+				letter-spacing: 0.05em;
+				background: var(--bg-secondary);
+				color: var(--accent);
+				padding: 0.15rem 0.5rem;
+				border-radius: 4px;
+				border: 1px solid var(--border-color);
+			}
+			.post-title {
+				font-family: var(--font-sans);
+				font-size: 1.25rem;
+				font-weight: 700;
+				color: var(--text-primary);
+				margin: 0 0 0.35rem 0;
+				transition: color 0.15s ease;
+			}
+			.post-link:hover .post-title {
+				color: var(--accent);
+			}
+			.post-description {
+				font-family: var(--font-serif);
+				font-size: 0.96rem;
+				color: var(--text-secondary);
+				margin: 0 0 0.6rem 0;
+				line-height: 1.6;
+			}
+			.tags-row {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.4rem;
+			}
+			.tag-pill {
+				font-family: var(--font-sans);
+				font-size: 0.75rem;
+				color: var(--text-muted);
+				background: var(--bg-secondary);
+				padding: 0.1rem 0.45rem;
+				border-radius: 3px;
+			}
+
+			/* Right Column: About Me Sidebar Card */
+			.about-card {
+				background: var(--bg-secondary);
+				border: 1px solid var(--border-color);
+				border-radius: 8px;
+				padding: 1.25rem;
+			}
+			.author-avatar-badge {
+				width: 48px;
+				height: 48px;
+				border-radius: 50%;
+				background: var(--text-primary);
+				color: var(--bg-primary);
+				font-family: var(--font-sans);
+				font-weight: 700;
+				font-size: 1.2rem;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				margin-bottom: 0.85rem;
+			}
+			.author-name {
+				font-family: var(--font-sans);
+				font-weight: 700;
+				font-size: 1.1rem;
+				margin: 0 0 0.2rem 0;
+			}
+			.author-role {
+				font-family: var(--font-sans);
+				font-size: 0.82rem;
+				font-weight: 600;
+				color: var(--accent);
+				margin-bottom: 0.75rem;
+			}
+			.author-bio {
+				font-family: var(--font-serif);
+				font-size: 0.9rem;
+				color: var(--text-secondary);
+				line-height: 1.5;
+				margin-bottom: 1rem;
+			}
+			.social-links-list {
+				list-style: none;
+				padding: 0;
+				margin: 0 0 1rem 0;
+				display: flex;
+				flex-direction: column;
+				gap: 0.35rem;
+				font-family: var(--font-sans);
+				font-size: 0.85rem;
+			}
+			.social-links-list a {
+				color: var(--text-primary);
+				text-decoration: none;
+			}
+			.social-links-list a:hover {
+				color: var(--accent);
+			}
+			.bio-full-link {
+				font-family: var(--font-sans);
+				font-size: 0.85rem;
+				font-weight: 600;
+				color: var(--accent);
+				text-decoration: underline;
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main class="wide-layout">
+			<div class="three-col-grid">
+				
+				<!-- LEFT COLUMN: Article Jump List & Topics -->
+				<aside class="sidebar-col">
+					<h2 class="sidebar-title">Topics</h2>
+					<div class="category-filter-list">
+						<button class="filter-btn active" data-category="all">All Articles ({posts.length})</button>
+						{
+							categories.map((cat) => {
+								const count = posts.filter(p => p.data.category === cat).length;
+								return (
+									<button class="filter-btn" data-category={cat}>
+										{cat} ({count})
+									</button>
+								);
+							})
+						}
+					</div>
+
+					<h2 class="sidebar-title" style="margin-top: 2rem;">Jump to Article</h2>
+					<ul class="jump-list">
+						{
+							posts.map((post) => (
+								<li class="jump-item">
+									<a href={`/blog/${post.id}/`} class="jump-link">
+										<span>{post.data.title.replace('LessonsToPayment ', '')}</span>
+										<span class="jump-date">{calculateReadingTime(post.body || '')}</span>
+									</a>
+								</li>
+							))
+						}
+					</ul>
+				</aside>
+
+				<!-- MIDDLE COLUMN: Main Content Feed -->
+				<section class="feed-col">
+					<div class="intro">
+						<h1>Payments & Software Engineering</h1>
+						<p>
+							In-depth technical essays on ISO 8583 standards, payment authorization flows, real-time risk scoring, and cloud architecture by Joel Tan.
+						</p>
+					</div>
+
+					<ul class="post-list">
+						{
+							posts.map((post) => (
+								<li class="post-item" data-category={post.data.category || ''}>
+									<a href={`/blog/${post.id}/`} class="post-link">
+										<div class="post-meta">
+											{post.data.category && <span class="category-badge">{post.data.category}</span>}
+											<FormattedDate date={post.data.pubDate} />
+											<span>•</span>
+											<span>{calculateReadingTime(post.body || '')}</span>
+										</div>
+										<h3 class="post-title">{post.data.title}</h3>
+										<p class="post-description">{post.data.description}</p>
+										{post.data.tags && post.data.tags.length > 0 && (
+											<div class="tags-row">
+												{post.data.tags.map((tag) => (
+													<span class="tag-pill">#{tag}</span>
+												))}
+											</div>
+										)}
+									</a>
+								</li>
+							))
+						}
+					</ul>
+				</section>
+
+				<!-- RIGHT COLUMN: About Me Card -->
+				<aside class="sidebar-col">
+					<div class="about-card">
+						<div class="author-avatar-badge">JT</div>
+						<h3 class="author-name">Joel Tan</h3>
+						<div class="author-role">Fullstack Developer @ Visa Inc</div>
+						<p class="author-bio">
+							Building scalable web applications and payment systems in Singapore. SMU Information Systems graduate passionate about fintech infrastructure.
+						</p>
+						<ul class="social-links-list">
+							<li><a href="https://github.com/joelfatnugget" target="_blank" rel="noopener noreferrer">↗ GitHub (@joelfatnugget)</a></li>
+							<li><a href="https://www.linkedin.com/in/joeltanec/" target="_blank" rel="noopener noreferrer">↗ LinkedIn (joeltanec)</a></li>
+							<li><a href="/rss.xml" target="_blank" rel="noopener noreferrer">↗ RSS Feed</a></li>
+						</ul>
+						<a href="/about" class="bio-full-link">Read Full Bio &rarr;</a>
+					</div>
+				</aside>
+
+			</div>
+		</main>
+
+		<script>
+			// Client-side category filtering
+			const filterBtns = document.querySelectorAll('.filter-btn');
+			const postItems = document.querySelectorAll('.post-item');
+
+			filterBtns.forEach(btn => {
+				btn.addEventListener('click', () => {
+					filterBtns.forEach(b => b.classList.remove('active'));
+					btn.classList.add('active');
+
+					const targetCat = btn.getAttribute('data-category');
+
+					postItems.forEach(item => {
+						const itemCat = item.getAttribute('data-category');
+						if (targetCat === 'all' || itemCat === targetCat) {
+							item.classList.remove('hidden');
+						} else {
+							item.classList.add('hidden');
+						}
+					});
+				});
+			});
+		</script>
+
+		<Footer />
+	</body>
+</html>

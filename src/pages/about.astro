@@ -1,0 +1,59 @@
+---
+import Layout from '../layouts/BlogPost.astro';
+---
+
+<Layout
+	title="About Me"
+	description="Fullstack Developer @ Visa Inc. Passionate about payments infrastructure, systems design, and software engineering."
+	pubDate={new Date('2026-08-07')}
+>
+	<p>
+		Hi, I'm <strong>Joel Tan</strong>! I'm a software engineer and Fullstack Developer at <strong>Visa Inc</strong> in Singapore, with a BSc in Information Systems from <strong>Singapore Management University (SMU)</strong>.
+	</p>
+
+	<p>
+		I specialize in building high-performance web applications, payments architecture, and developer tooling across Python, React, TypeScript, and Docker.
+	</p>
+
+	<h2>Engineering & Career Background</h2>
+	<ul>
+		<li>
+			<strong>Fullstack Developer @ Visa Inc</strong> (2024 – Present): Architected an end-to-end GenAI testing suite reducing manual test creation effort from 8,000 to 50 man-hours (98% efficiency gain). Designed custom Retrieval-Augmented Generation (RAG) pipelines for technical documentation and built real-time transaction log (GTLIG) dashboards.
+		</li>
+		<li>
+			<strong>Security & Architecture Intern @ SMBC</strong> (2023): Engineered automated patch management pipelines for Azure VMs with Jenkins & Shell scripts (70% overhead reduction) and evaluated JWT Caching & mTLS for 10+ critical banking APIs.
+		</li>
+		<li>
+			<strong>Mobile Development Intern @ Align Technology</strong> (2023): Developed cross-platform React Native features for the APAC market and built ML predictive revenue models in Python.
+		</li>
+	</ul>
+
+	<h2>Featured Projects</h2>
+	<ul>
+		<li>
+			<a href="https://github.com/joelfatnugget/LessonsToPayment" target="_blank" rel="noopener noreferrer">
+				<strong>LessonsToPayment</strong>
+			</a>: A 9-part deep-dive technical series demystifying the payments industry, ISO 8583 standards, 4-party authorization flows, and real-time fraud scoring.
+		</li>
+		<li>
+			<a href="https://github.com/joelfatnugget/BloodBankLevel" target="_blank" rel="noopener noreferrer">
+				<strong>Blood Bank Tracker</strong>
+			</a>: An automated Python & GitHub Actions scraper monitoring national blood stock levels from the Red Cross to encourage timely blood donations.
+		</li>
+		<li>
+			<a href="https://github.com/ESDeezknee/ESDeezknee" target="_blank" rel="noopener noreferrer">
+				<strong>ESDeezknee</strong>
+			</a>: Microservices theme park enterprise platform powered by Python, Docker, RabbitMQ, Kong, and Stripe.
+		</li>
+	</ul>
+
+	<h2>Writing & Philosophy</h2>
+	<p>
+		I believe in learning in public and breaking down complex engineering systems into intuitive, high-signal essays. When I'm not coding or writing about payments architecture, you can find me exploring new tech stacks or competing in hackathons.
+	</p>
+
+	<h2>Connect</h2>
+	<p>
+		Feel free to explore my work on <a href="https://github.com/joelfatnugget" target="_blank" rel="noopener noreferrer">GitHub</a>, connect on <a href="https://www.linkedin.com/in/joeltanec/" target="_blank" rel="noopener noreferrer">LinkedIn</a>, or subscribe to the <a href="/rss.xml">RSS Feed</a>.
+	</p>
+</Layout>
