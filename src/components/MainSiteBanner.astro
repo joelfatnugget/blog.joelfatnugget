@@ -1,0 +1,76 @@
+---
+/**
+ * A prominent banner linking visitors back to the main portfolio site.
+ * Rendered site-wide, directly below the header.
+ */
+---
+
+<div class="main-site-banner">
+	<a href="https://helloitsme.joelfatnugget.xyz/" class="banner-link">
+		<span class="banner-text">
+			<span class="banner-label">Portfolio</span>
+			Visit my main site to learn more about me and my work
+		</span>
+		<span class="banner-arrow">&rarr;</span>
+	</a>
+</div>
+
+<style>
+	.main-site-banner {
+		width: var(--layout-max-width, 1240px);
+		max-width: calc(100% - 2em);
+		margin: 0 auto;
+	}
+	.banner-link {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.75rem 1.25rem;
+		margin-top: 1rem;
+		background: var(--text-primary);
+		color: var(--bg-primary);
+		border-radius: 8px;
+		text-decoration: none;
+		font-family: var(--font-sans);
+		font-size: 0.9rem;
+		font-weight: 500;
+		transition: opacity 0.15s ease, transform 0.15s ease;
+	}
+	.banner-link:hover {
+		opacity: 0.9;
+		transform: translateY(-1px);
+		color: var(--bg-primary);
+	}
+	.banner-text {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		flex-wrap: wrap;
+	}
+	.banner-label {
+		font-size: 0.72rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		background: var(--accent);
+		color: #fff;
+		padding: 0.15rem 0.55rem;
+		border-radius: 4px;
+		flex-shrink: 0;
+	}
+	.banner-arrow {
+		font-size: 1.2rem;
+		flex-shrink: 0;
+		transition: transform 0.15s ease;
+	}
+	.banner-link:hover .banner-arrow {
+		transform: translateX(3px);
+	}
+	@media (max-width: 640px) {
+		.banner-link {
+			font-size: 0.82rem;
+			padding: 0.65rem 1rem;
+		}
+	}
+</style>
