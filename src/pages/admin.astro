@@ -1,0 +1,347 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+
+const posts = await getCollection('blog');
+const categories = Array.from(new Set(posts.map((p) => p.data.category).filter(Boolean))) as string[];
+const existingSlugs = posts.map((p) => p.id);
+
+const dayNumbers = posts
+	.map((p) => /^Day (\d+):/.exec(p.data.title)?.[1])
+	.filter(Boolean)
+	.map(Number);
+const nextDay = dayNumbers.length ? Math.max(...dayNumbers) + 1 : 1;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title="Write | Admin" description="Private post editor." />
+		<meta name="robots" content="noindex, nofollow" />
+		<style>
+			.admin-intro p {
+				color: var(--text-secondary);
+				margin-bottom: 1.25rem;
+			}
+			form {
+				display: grid;
+				gap: 1rem;
+				font-family: var(--font-sans);
+			}
+			.row {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 1rem;
+			}
+			label {
+				display: flex;
+				flex-direction: column;
+				gap: 0.3rem;
+				font-size: 0.82rem;
+				font-weight: 600;
+				color: var(--text-secondary);
+			}
+			input,
+			select,
+			textarea {
+				font: inherit;
+				font-size: 0.95rem;
+				font-weight: 400;
+				color: var(--text-primary);
+				background: var(--bg-secondary);
+				border: 1px solid var(--border-color);
+				border-radius: 6px;
+				padding: 0.55rem 0.7rem;
+			}
+			input:focus,
+			select:focus,
+			textarea:focus {
+				outline: none;
+				border-color: var(--accent);
+			}
+			textarea {
+				min-height: 420px;
+				resize: vertical;
+				font-family: var(--font-mono);
+				font-size: 0.88rem;
+				line-height: 1.6;
+			}
+			.hint {
+				font-weight: 400;
+				color: var(--text-muted);
+				font-size: 0.76rem;
+			}
+			button {
+				font: inherit;
+				font-weight: 600;
+				padding: 0.65rem 1.1rem;
+				border-radius: 6px;
+				border: 1px solid var(--accent);
+				background: var(--accent);
+				color: var(--bg-primary);
+				cursor: pointer;
+				justify-self: start;
+			}
+			button:hover:not(:disabled) {
+				background: var(--accent-hover);
+			}
+			button:disabled {
+				opacity: 0.6;
+				cursor: progress;
+			}
+			#status,
+			.status {
+				min-height: 1.5rem;
+				font-size: 0.92rem;
+			}
+			.status.error {
+				color: var(--accent);
+			}
+			.status.success {
+				color: var(--text-primary);
+			}
+			button.secondary {
+				background: transparent;
+				color: var(--text-secondary);
+				border-color: var(--border-color);
+				padding: 0.35rem 0.8rem;
+				font-size: 0.82rem;
+			}
+			button.secondary:hover:not(:disabled) {
+				background: var(--bg-secondary);
+				color: var(--text-primary);
+			}
+			form[hidden],
+			label[hidden] {
+				display: none;
+			}
+			@media (max-width: 640px) {
+				.row {
+					grid-template-columns: 1fr;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<div class="admin-intro">
+				<h1>Write a post</h1>
+				<p>
+					Publishing commits a Markdown file to GitHub through the server. The site redeploys
+					automatically and the post is live in about a minute.
+				</p>
+			</div>
+
+			<form id="login-form" hidden>
+				<label>
+					Username
+					<input type="text" id="username" required autocomplete="username" />
+				</label>
+				<label>
+					Password
+					<input type="password" id="password" required autocomplete="current-password" />
+				</label>
+				<button type="submit" id="login-submit">Sign in</button>
+				<div id="login-status" class="status" role="status" aria-live="polite"></div>
+			</form>
+
+			<form id="post-form" autocomplete="off" hidden>
+				<button type="button" id="logout" class="secondary">Sign out</button>
+
+				<label>
+					Title
+					<input type="text" id="title" required maxlength="200" value={`Day ${nextDay}: `} />
+				</label>
+
+				<label>
+					Description
+					<input type="text" id="description" required maxlength="400" />
+					<span class="hint">One sentence. Shown in the article list and in search previews.</span>
+				</label>
+
+				<div class="row">
+					<label>
+						Category
+						<select id="category">
+							{categories.map((c) => <option value={c}>{c}</option>)}
+							<option value="__new__">New category...</option>
+						</select>
+					</label>
+					<label>
+						Publish date
+						<input type="date" id="pubDate" required />
+					</label>
+				</div>
+
+				<label id="new-category-wrap" hidden>
+					New category name
+					<input type="text" id="new-category" maxlength="80" />
+				</label>
+
+				<div class="row">
+					<label>
+						Tags
+						<input type="text" id="tags" placeholder="3DS, ECI, Authentication" />
+						<span class="hint">Comma separated.</span>
+					</label>
+					<label>
+						Slug
+						<input type="text" id="slug" required />
+						<span class="hint">Generated from the title. Becomes the page URL.</span>
+					</label>
+				</div>
+
+				<label>
+					Body (Markdown)
+					<textarea id="body" required></textarea>
+				</label>
+
+				<button type="submit" id="submit">Publish</button>
+				<div id="status" class="status" role="status" aria-live="polite"></div>
+			</form>
+		</main>
+		<Footer />
+
+		<script is:inline define:vars={{ existingSlugs }}>
+			const $ = (id) => document.getElementById(id);
+			const form = $('post-form');
+			const statusEl = $('status');
+			const submitBtn = $('submit');
+			let slugEdited = false;
+
+			$('pubDate').value = new Date().toISOString().slice(0, 10);
+
+			function slugify(title) {
+				return title
+					.toLowerCase()
+					.replace(/^day (\d+)\s*:\s*/, 'lessons-to-payment-day-$1-')
+					.replace(/[^a-z0-9]+/g, '-')
+					.replace(/^-+|-+$/g, '');
+			}
+
+			function setStatus(message, kind, el = statusEl) {
+				el.textContent = message;
+				el.className = 'status' + (kind ? ' ' + kind : '');
+			}
+
+			const loginForm = $('login-form');
+			const loginStatus = $('login-status');
+			const loginSubmit = $('login-submit');
+
+			function showEditor(signedIn) {
+				form.hidden = !signedIn;
+				loginForm.hidden = signedIn;
+			}
+
+			async function checkSession() {
+				try {
+					const response = await fetch('/api/session', { credentials: 'same-origin' });
+					const data = await response.json();
+					showEditor(Boolean(data.authenticated));
+				} catch {
+					showEditor(false);
+					setStatus('Could not reach the server.', 'error', loginStatus);
+				}
+			}
+
+			loginForm.addEventListener('submit', async (event) => {
+				event.preventDefault();
+				loginSubmit.disabled = true;
+				setStatus('Signing in...', '', loginStatus);
+				try {
+					const response = await fetch('/api/session', {
+						method: 'POST',
+						credentials: 'same-origin',
+						headers: { 'content-type': 'application/json' },
+						body: JSON.stringify({
+							username: $('username').value,
+							password: $('password').value,
+						}),
+					});
+					const data = await response.json().catch(() => ({}));
+					if (!response.ok) {
+						setStatus(data.error || `Sign in failed (${response.status}).`, 'error', loginStatus);
+						return;
+					}
+					$('password').value = '';
+					setStatus('', '', loginStatus);
+					showEditor(true);
+				} catch {
+					setStatus('Network error. Try again.', 'error', loginStatus);
+				} finally {
+					loginSubmit.disabled = false;
+				}
+			});
+
+			$('logout').addEventListener('click', async () => {
+				await fetch('/api/session', { method: 'DELETE', credentials: 'same-origin' }).catch(() => {});
+				showEditor(false);
+			});
+
+			checkSession();
+
+			$('title').addEventListener('input', () => {
+				if (!slugEdited) $('slug').value = slugify($('title').value);
+			});
+			$('slug').addEventListener('input', () => {
+				slugEdited = true;
+			});
+			$('title').dispatchEvent(new Event('input'));
+
+			$('category').addEventListener('change', () => {
+				$('new-category-wrap').hidden = $('category').value !== '__new__';
+			});
+			$('category').dispatchEvent(new Event('change'));
+
+			form.addEventListener('submit', async (event) => {
+				event.preventDefault();
+
+				const slug = $('slug').value.trim();
+				if (existingSlugs.includes(slug)) {
+					setStatus('A post with this slug already exists. Change the slug.', 'error');
+					return;
+				}
+
+				const category =
+					$('category').value === '__new__' ? $('new-category').value.trim() : $('category').value;
+
+				submitBtn.disabled = true;
+				setStatus('Publishing...');
+
+				try {
+					const response = await fetch('/api/publish', {
+						method: 'POST',
+						credentials: 'same-origin',
+						headers: { 'content-type': 'application/json' },
+						body: JSON.stringify({
+							title: $('title').value,
+							description: $('description').value,
+							category,
+							pubDate: $('pubDate').value,
+							slug,
+							tags: $('tags').value.split(','),
+							body: $('body').value,
+						}),
+					});
+					const data = await response.json().catch(() => ({}));
+
+					if (!response.ok) {
+						if (response.status === 401) showEditor(false);
+						setStatus(data.error || `Publish failed (${response.status}).`, 'error');
+						return;
+					}
+
+					setStatus(`Committed ${data.path}. The post will be live at ${data.postUrl} after the redeploy finishes.`, 'success');
+					existingSlugs.push(slug);
+				} catch {
+					setStatus('Network error. Nothing was published.', 'error');
+				} finally {
+					submitBtn.disabled = false;
+				}
+			});
+		</script>
+	</body>
+</html>
