@@ -2,38 +2,78 @@
 const today = new Date();
 ---
 
-<footer>
-	<div class="footer-content">
-		<p>&copy; {today.getFullYear()} Joel Tan. All rights reserved.</p>
-		<nav class="footer-links">
-			<a href="https://helloitsme.joelfatnugget.xyz/">Main Site</a>
+<footer class="site-footer">
+	<div class="footer-inner">
+		<div class="footer-brand">
+			<div class="footer-name">Joel<span class="dot">.</span>Tan</div>
+			<p class="footer-role">Software Engineer @ Visa Inc • GenAI, Payments &amp; Fullstack</p>
+			<p class="footer-copy">&copy; {today.getFullYear()} Joel Tan. Written in Singapore.</p>
+		</div>
+
+		<nav class="footer-links" aria-label="Footer links">
+			<a href="https://helloitsme.joelfatnugget.xyz/" target="_blank" rel="noopener noreferrer">Portfolio</a>
+			<a href="https://helloitsme.joelfatnugget.xyz/applications/tlv-parser" target="_blank" rel="noopener noreferrer">TLV Parser</a>
 			<a href="https://github.com/joelfatnugget" target="_blank" rel="noopener noreferrer">GitHub</a>
+			<a href="https://www.linkedin.com/in/joeltanec/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+			<a href="mailto:joeltanec@gmail.com">Email</a>
 			<a href="/rss.xml" target="_blank" rel="noopener noreferrer">RSS</a>
 		</nav>
 	</div>
 </footer>
+
 <style>
-	footer {
-		padding: 2em 1em 6em 1em;
-		background: linear-gradient(var(--gray-gradient)) no-repeat;
-		color: rgb(var(--gray));
-		text-align: center;
+	.site-footer {
+		border-top: 1px solid var(--border-color);
+		background: var(--bg-secondary);
+		margin-top: auto;
 	}
-	.footer-content p {
-		margin: 0 0 0.75em 0;
+	.footer-inner {
+		width: var(--layout-max-width, 1180px);
+		max-width: calc(100% - 2rem);
+		margin: 0 auto;
+		padding: 2.5rem 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+	}
+	.footer-name {
+		font-family: var(--font-sans);
+		font-weight: 700;
+		font-size: 1.05rem;
+		color: var(--text-primary);
+		letter-spacing: -0.02em;
+	}
+	.footer-name .dot {
+		color: var(--accent);
+	}
+	.footer-role {
+		font-family: var(--font-sans);
+		font-size: 0.82rem;
+		color: var(--text-secondary);
+		margin: 0.25rem 0 0.2rem 0;
+	}
+	.footer-copy {
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		color: var(--text-muted);
+		margin: 0;
 	}
 	.footer-links {
 		display: flex;
-		justify-content: center;
-		gap: 1.5em;
+		flex-wrap: wrap;
+		gap: 1.15rem;
 	}
 	.footer-links a {
+		font-family: var(--font-sans);
+		font-size: 0.84rem;
+		font-weight: 600;
+		color: var(--text-secondary);
 		text-decoration: none;
-		color: rgb(var(--gray));
-		font-size: 0.92rem;
 		transition: color 0.15s ease;
 	}
 	.footer-links a:hover {
-		color: rgb(var(--gray-dark));
+		color: var(--accent);
 	}
 </style>

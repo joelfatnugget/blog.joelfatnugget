@@ -20,3 +20,20 @@ export function formatDate(date: Date): string {
 export function sortPosts<T extends { data: { pubDate: Date } }>(posts: T[]): T[] {
   return [...posts].sort((a, b) => new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf());
 }
+
+export function getAdjacentPosts<T extends { id: string; data: { pubDate: Date } }>(
+  posts: T[],
+  currentId: string
+): { prev: T | null; next: T | null } {
+  const chronological = [...posts].sort(
+    (a, b) => new Date(a.data.pubDate).valueOf() - new Date(b.data.pubDate).valueOf()
+  );
+  const idx = chronological.findIndex((p) => p.id === currentId);
+  if (idx === -1) {
+    return { prev: null, next: null };
+  }
+  return {
+    prev: idx > 0 ? chronological[idx - 1] : null,
+    next: idx < chronological.length - 1 ? chronological[idx + 1] : null,
+  };
+}

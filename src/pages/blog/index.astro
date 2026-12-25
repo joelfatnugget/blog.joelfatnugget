@@ -1,113 +1,130 @@
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
+import MainSiteBanner from '../../components/MainSiteBanner.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { calculateReadingTime, sortPosts } from '../../utils/blogUtils';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = sortPosts(await getCollection('blog'));
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={`Archive | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 		<style>
-			main {
-				width: 960px;
+			.archive-header {
+				margin-bottom: 2.25rem;
+				padding-bottom: 1.5rem;
+				border-bottom: 1px solid var(--border-color);
 			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
+			.archive-eyebrow {
+				font-family: var(--font-mono);
+				font-size: 0.74rem;
+				font-weight: 600;
+				text-transform: uppercase;
+				letter-spacing: 0.08em;
+				color: var(--accent);
 				margin-bottom: 0.5rem;
-				border-radius: 12px;
 			}
-			ul li a {
-				display: block;
+			.archive-header h1 {
+				margin: 0 0 0.5rem 0;
 			}
-			.title {
+			.archive-header p {
+				font-family: var(--font-sans);
+				font-size: 0.96rem;
+				color: var(--text-secondary);
 				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
 			}
-			.date {
+			.ledger {
+				list-style: none;
+				padding: 0;
 				margin: 0;
-				color: rgb(var(--gray));
+				border-top: 1px solid var(--border-color);
 			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
+			.ledger-row {
+				margin: 0;
+				border-bottom: 1px solid var(--border-color);
 			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
+			.ledger-link {
+				display: grid;
+				grid-template-columns: 120px minmax(0, 1fr) auto;
+				gap: 1rem;
+				align-items: baseline;
+				padding: 1rem 0.75rem;
+				text-decoration: none;
+				border-radius: 10px;
+				transition: background-color 0.15s ease;
+			}
+			.ledger-link:hover {
+				background: var(--bg-secondary);
+			}
+			.ledger-date {
+				font-family: var(--font-mono);
+				font-size: 0.78rem;
+				color: var(--text-muted);
+			}
+			.ledger-title {
+				font-family: var(--font-sans);
+				font-size: 0.98rem;
+				font-weight: 700;
+				color: var(--text-primary);
+			}
+			.ledger-link:hover .ledger-title {
+				color: var(--accent);
+			}
+			.ledger-meta {
+				display: flex;
+				align-items: center;
+				gap: 0.6rem;
+				font-family: var(--font-mono);
+				font-size: 0.72rem;
+				color: var(--text-muted);
+			}
+			.ledger-cat {
+				color: var(--accent);
+				background: var(--accent-soft);
+				padding: 0.12rem 0.45rem;
+				border-radius: 5px;
+				font-weight: 600;
 			}
 			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
+				.ledger-link {
+					grid-template-columns: 1fr;
+					gap: 0.35rem;
 				}
 			}
 		</style>
 	</head>
 	<body>
 		<Header />
-		<main>
-			<section>
-				<ul>
-					{
-						posts.map((post) => (
-							<li>
-								<a href={`/blog/${post.id}/`}>
-									{post.data.heroImage && (
-										<Image width={720} height={360} src={post.data.heroImage} alt="" />
-									)}
-									<h4 class="title">{post.data.title}</h4>
-									<p class="date">
-										<FormattedDate date={post.data.pubDate} />
-									</p>
-								</a>
-							</li>
-						))
-					}
-				</ul>
+		<MainSiteBanner />
+		<main class="wide-layout">
+			<section class="archive-header">
+				<div class="archive-eyebrow">Chronological Ledger</div>
+				<h1>Complete Archive</h1>
+				<p>Every essay published on payments infrastructure, ISO 8583 standards, and software engineering ({posts.length} articles).</p>
 			</section>
+
+			<ul class="ledger">
+				{posts.map((post) => (
+					<li class="ledger-row">
+						<a href={`/blog/${post.id}/`} class="ledger-link">
+							<span class="ledger-date tabular-nums">
+								<FormattedDate date={post.data.pubDate} />
+							</span>
+							<span class="ledger-title">{post.data.title}</span>
+							<span class="ledger-meta tabular-nums">
+								{post.data.category && <span class="ledger-cat">{post.data.category}</span>}
+								<span>{calculateReadingTime(post.body || '')}</span>
+							</span>
+						</a>
+					</li>
+				))}
+			</ul>
 		</main>
 		<Footer />
 	</body>

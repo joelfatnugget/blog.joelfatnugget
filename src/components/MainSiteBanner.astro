@@ -1,76 +1,83 @@
 ---
 /**
- * A prominent banner linking visitors back to the main portfolio site.
- * Rendered site-wide, directly below the header.
+ * Subtle studio bar connecting readers to Joel's main portfolio and live BER-TLV parser.
  */
 ---
 
 <div class="main-site-banner">
-	<a href="https://helloitsme.joelfatnugget.xyz/" class="banner-link">
+	<a href="https://helloitsme.joelfatnugget.xyz/applications/tlv-parser" target="_blank" rel="noopener noreferrer" class="banner-link">
 		<span class="banner-text">
-			<span class="banner-label">Portfolio</span>
-			Visit my main site to learn more about me and my work
+			<span class="live-dot" aria-hidden="true"></span>
+			<span class="banner-label">Live Tool</span>
+			<span>Explore the interactive IBM EBCDIC &amp; BER-TLV Payment Parser on my portfolio</span>
 		</span>
-		<span class="banner-arrow">&rarr;</span>
+		<span class="banner-arrow">Launch &#8599;</span>
 	</a>
 </div>
 
 <style>
 	.main-site-banner {
-		width: var(--layout-max-width, 1240px);
-		max-width: calc(100% - 2em);
-		margin: 0 auto;
+		width: var(--layout-max-width, 1180px);
+		max-width: calc(100% - 2rem);
+		margin: 1rem auto 0 auto;
 	}
 	.banner-link {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		padding: 0.75rem 1.25rem;
-		margin-top: 1rem;
-		background: var(--text-primary);
-		color: var(--bg-primary);
-		border-radius: 8px;
+		padding: 0.65rem 1rem;
+		background: var(--bg-secondary);
+		color: var(--text-secondary);
+		border: 1px solid var(--border-color);
+		border-radius: 12px;
 		text-decoration: none;
 		font-family: var(--font-sans);
-		font-size: 0.9rem;
+		font-size: 0.82rem;
 		font-weight: 500;
-		transition: opacity 0.15s ease, transform 0.15s ease;
+		transition: border-color 0.2s ease, transform 0.2s ease;
 	}
 	.banner-link:hover {
-		opacity: 0.9;
+		border-color: var(--accent);
+		color: var(--text-primary);
 		transform: translateY(-1px);
-		color: var(--bg-primary);
 	}
 	.banner-text {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.6rem;
 		flex-wrap: wrap;
 	}
+	.live-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 999px;
+		background: var(--emerald);
+		flex-shrink: 0;
+	}
 	.banner-label {
-		font-size: 0.72rem;
-		font-weight: 700;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		font-weight: 600;
 		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		background: var(--accent);
-		color: #fff;
-		padding: 0.15rem 0.55rem;
-		border-radius: 4px;
+		letter-spacing: 0.06em;
+		color: var(--accent);
+		background: var(--accent-soft);
+		padding: 0.12rem 0.45rem;
+		border-radius: 5px;
 		flex-shrink: 0;
 	}
 	.banner-arrow {
-		font-size: 1.2rem;
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		font-weight: 600;
+		color: var(--accent);
 		flex-shrink: 0;
-		transition: transform 0.15s ease;
-	}
-	.banner-link:hover .banner-arrow {
-		transform: translateX(3px);
 	}
 	@media (max-width: 640px) {
 		.banner-link {
-			font-size: 0.82rem;
-			padding: 0.65rem 1rem;
+			font-size: 0.76rem;
+			padding: 0.6rem 0.85rem;
 		}
 	}
 </style>

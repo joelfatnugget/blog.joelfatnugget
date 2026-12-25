@@ -3,57 +3,63 @@ import Layout from '../layouts/BlogPost.astro';
 ---
 
 <Layout
-	title="About Me"
-	description="Fullstack Developer @ Visa Inc. Passionate about payments infrastructure, systems design, and software engineering."
+	title="About Joel Tan"
+	description="Software engineer at Visa building production generative AI, multi-agent systems, and full-stack payment platforms in Singapore."
 	pubDate={new Date('2026-08-07')}
+	category="Profile"
+	tags={['Visa', 'GenAI', 'RAG', 'Payments', 'Fullstack']}
 >
 	<p>
-		Hi, I'm <strong>Joel Tan</strong>! I'm a software engineer and Fullstack Developer at <strong>Visa Inc</strong> in Singapore, with a BSc in Information Systems from <strong>Singapore Management University (SMU)</strong>.
+		Hi, I'm <strong>Joel Tan</strong>—a software engineer at <strong>Visa Inc</strong> in Singapore building production generative AI and full-stack systems. I graduated with a BSc in Information Systems (Major: Cloud Solutions) from <strong>Singapore Management University (SMU)</strong> and am pursuing a part-time <strong>MSc in IT and Business (Specialization: AI)</strong> at SMU.
 	</p>
 
 	<p>
-		I specialize in building high-performance web applications, payments architecture, and developer tooling across Python, React, TypeScript, and Docker.
+		Across my work, I focus on turning dense technical domains—like enterprise payment specifications and regional market research—into fast, reliable AI-assisted and full-stack software.
 	</p>
 
-	<h2>Engineering & Career Background</h2>
+	<h2>Experience Highlights</h2>
 	<ul>
 		<li>
-			<strong>Fullstack Developer @ Visa Inc</strong> (2024 – Present): Architected an end-to-end GenAI testing suite reducing manual test creation effort from 8,000 to 50 man-hours (98% efficiency gain). Designed custom Retrieval-Augmented Generation (RAG) pipelines for technical documentation and built real-time transaction log (GTLIG) dashboards.
+			<strong>Fullstack Developer @ Visa Inc</strong> (June 2025 – Present): Developed an enterprise generative AI platform (Python, FastAPI, React, LLM APIs) drafting test cases from 1,000+ pages of technical documentation, cutting manual effort by 98% (8,000 to 50 man-hours). Took a production RAG system from design to launch in 5 months (custom chunking, embeddings, pgvector semantic search, REST microservices). Maintain and extend the global Visa Test Portal (2,200+ users, 255K transactions in 2025). Built <strong>IPVMC</strong>, an autonomous multi-agent market intelligence pipeline across 5 Southeast Asian markets using parallel web-research agents and Claude Opus—producing 400+ briefings across 10 themes for 50+ business leaders.
 		</li>
 		<li>
-			<strong>Security & Architecture Intern @ SMBC</strong> (2023): Engineered automated patch management pipelines for Azure VMs with Jenkins & Shell scripts (70% overhead reduction) and evaluated JWT Caching & mTLS for 10+ critical banking APIs.
+			<strong>Software Developer Intern @ Visa Inc</strong> (May 2024 – Aug 2024): Improved the speed and usability of the Visa Test Portal front end with React and JavaScript, fixed 9 critical production defects in Node.js/Express microservices within one sprint, and led a 5-person international team to 1st place out of 50+ teams in the Visa APAC Case Competition.
 		</li>
 		<li>
-			<strong>Mobile Development Intern @ Align Technology</strong> (2023): Developed cross-platform React Native features for the APAC market and built ML predictive revenue models in Python.
+			<strong>Security &amp; Architecture Intern @ Sumitomo Mitsui Banking Corp</strong> (May 2023 – Jul 2023): Automated VM patching across enterprise cloud infrastructure with Jenkins CI/CD and Shell/PowerShell (70% less effort), prototyped JWT caching and mTLS across 10+ REST APIs on AWS and Azure, and authored Cloud Operation Guidelines cutting developer ramp-up time by 40%.
+		</li>
+		<li>
+			<strong>Mobile Development Intern @ Align Technology</strong> (Jan 2023 – Apr 2023): Shipped features for the Insight iOS app in SwiftUI for the APAC product roadmap and built a Python sales forecasting model (Pandas, Scikit-learn) improving quarterly resource allocation accuracy by 15%.
+		</li>
+		<li>
+			<strong>IT Support &amp; QA Specialist @ ComfortDelGro</strong> (Feb 2021 – Dec 2022): Scripted OS and software rollouts across 200+ workstations in PowerShell (70% efficiency gain) and ran regression testing and API security checks with Burp Suite, resolving 30+ critical defects.
 		</li>
 	</ul>
 
-	<h2>Featured Projects</h2>
+	<h2>Achievements &amp; Selected Projects</h2>
 	<ul>
 		<li>
+			<strong>1st Place (Champion) – Code For Cities Hackathon (SMU &amp; IBM)</strong>
+		</li>
+		<li>
+			<a href="https://helloitsme.joelfatnugget.xyz/applications/tlv-parser" target="_blank" rel="noopener noreferrer">
+				<strong>IBM Character Set &amp; BER-TLV Parser</strong>
+			</a>: Live browser utility for parsing nested EMV BER-TLV structures and translating 15+ IBM EBCDIC code pages.
+		</li>
+		<li>
 			<a href="https://github.com/joelfatnugget/LessonsToPayment" target="_blank" rel="noopener noreferrer">
-				<strong>LessonsToPayment</strong>
-			</a>: A 9-part deep-dive technical series demystifying the payments industry, ISO 8583 standards, 4-party authorization flows, and real-time fraud scoring.
+				<strong>Lessons To Payment</strong>
+			</a>: A 9-part technical series demystifying ISO 8583 standards, 4-party authorization flows, EMV cryptography, and real-time fraud scoring.
 		</li>
 		<li>
 			<a href="https://github.com/joelfatnugget/BloodBankLevel" target="_blank" rel="noopener noreferrer">
 				<strong>Blood Bank Tracker</strong>
-			</a>: An automated Python & GitHub Actions scraper monitoring national blood stock levels from the Red Cross to encourage timely blood donations.
-		</li>
-		<li>
-			<a href="https://github.com/ESDeezknee/ESDeezknee" target="_blank" rel="noopener noreferrer">
-				<strong>ESDeezknee</strong>
-			</a>: Microservices theme park enterprise platform powered by Python, Docker, RabbitMQ, Kong, and Stripe.
+			</a>: Automated Python &amp; GitHub Actions tracker monitoring Singapore Red Cross national blood stocks.
 		</li>
 	</ul>
 
-	<h2>Writing & Philosophy</h2>
+	<h2>Get in Touch</h2>
 	<p>
-		I believe in learning in public and breaking down complex engineering systems into intuitive, high-signal essays. When I'm not coding or writing about payments architecture, you can find me exploring new tech stacks or competing in hackathons.
-	</p>
-
-	<h2>Connect</h2>
-	<p>
-		Feel free to explore my work on <a href="https://github.com/joelfatnugget" target="_blank" rel="noopener noreferrer">GitHub</a>, connect on <a href="https://www.linkedin.com/in/joeltanec/" target="_blank" rel="noopener noreferrer">LinkedIn</a>, or subscribe to the <a href="/rss.xml">RSS Feed</a>.
+		If you want to discuss generative AI architectures, multi-agent pipelines, payments infrastructure, or engineering opportunities in Singapore, reach out directly at <a href="mailto:joeltanec@gmail.com">joeltanec@gmail.com</a>, connect on <a href="https://www.linkedin.com/in/joeltanec/" target="_blank" rel="noopener noreferrer">LinkedIn</a>, browse my code on <a href="https://github.com/joelfatnugget" target="_blank" rel="noopener noreferrer">GitHub</a>, or visit my main portfolio at <a href="https://helloitsme.joelfatnugget.xyz/" target="_blank" rel="noopener noreferrer">helloitsme.joelfatnugget.xyz</a>.
 	</p>
 </Layout>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calculateReadingTime, formatDate, sortPosts } from '../src/utils/blogUtils';
+import { calculateReadingTime, formatDate, sortPosts, getAdjacentPosts } from '../src/utils/blogUtils';
 
 describe('blogUtils', () => {
   describe('calculateReadingTime', () => {
@@ -36,6 +36,32 @@ describe('blogUtils', () => {
       expect(sorted[0].id).toBe('2');
       expect(sorted[1].id).toBe('1');
       expect(sorted[2].id).toBe('3');
+    });
+  });
+
+  describe('getAdjacentPosts', () => {
+    const posts = [
+      { id: 'day-2', data: { pubDate: new Date('2026-07-21') } },
+      { id: 'day-1', data: { pubDate: new Date('2026-07-20') } },
+      { id: 'day-3', data: { pubDate: new Date('2026-07-22') } },
+    ];
+
+    it('returns chronological prev and next neighbors', () => {
+      const mid = getAdjacentPosts(posts, 'day-2');
+      expect(mid.prev?.id).toBe('day-1');
+      expect(mid.next?.id).toBe('day-3');
+
+      const first = getAdjacentPosts(posts, 'day-1');
+      expect(first.prev).toBeNull();
+      expect(first.next?.id).toBe('day-2');
+
+      const last = getAdjacentPosts(posts, 'day-3');
+      expect(last.prev?.id).toBe('day-2');
+      expect(last.next).toBeNull();
+    });
+
+    it('returns nulls for unknown post id', () => {
+      expect(getAdjacentPosts(posts, 'missing')).toEqual({ prev: null, next: null });
     });
   });
 });

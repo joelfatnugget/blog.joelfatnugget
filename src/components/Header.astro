@@ -1,68 +1,205 @@
 ---
-import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
 ---
 
-<header>
-	<nav>
+<header class="site-header">
+	<nav class="nav-inner" aria-label="Primary navigation">
 		<div class="site-branding">
-			<a href="/" class="title">{SITE_TITLE}</a>
+			<a href="/" class="brand-mark">
+				<span class="brand-name">Joel<span class="brand-dot">.</span>Tan</span>
+				<span class="brand-badge">/ Journal</span>
+			</a>
 		</div>
-		<div class="internal-links">
-			<HeaderLink href="/">Articles</HeaderLink>
-			<HeaderLink href="/about">About</HeaderLink>
-			<a href="/rss.xml" target="_blank" rel="noopener noreferrer">RSS</a>
-			<a href="https://helloitsme.joelfatnugget.xyz/" class="home-link" target="_blank" rel="noopener noreferrer">Main Site &rarr;</a>
+
+		<div class="nav-right">
+			<div class="internal-links">
+				<HeaderLink href="/">Articles</HeaderLink>
+				<HeaderLink href="/blog">Archive</HeaderLink>
+				<HeaderLink href="/about">About</HeaderLink>
+				<a href="/rss.xml" target="_blank" rel="noopener noreferrer" class="hide-xs">RSS</a>
+				<a href="https://helloitsme.joelfatnugget.xyz/" class="portfolio-pill" target="_blank" rel="noopener noreferrer">
+					Portfolio &#8599;
+				</a>
+			</div>
+
+			<button
+				type="button"
+				id="theme-toggle"
+				class="theme-toggle"
+				aria-label="Toggle color theme"
+				title="Toggle light/dark mode (shortcut: t)"
+			>
+				<svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<circle cx="12" cy="12" r="4"></circle>
+					<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+				</svg>
+				<svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+				</svg>
+			</button>
 		</div>
 	</nav>
 </header>
 
+<script is:inline>
+	(function () {
+		const toggleBtn = document.getElementById('theme-toggle');
+		function toggleTheme() {
+			const root = document.documentElement;
+			const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+			root.setAttribute('data-theme', next);
+			try {
+				localStorage.setItem('theme', next);
+			} catch (_) {}
+		}
+		if (toggleBtn) {
+			toggleBtn.addEventListener('click', toggleTheme);
+		}
+		document.addEventListener('keydown', function (e) {
+			if (e.metaKey || e.ctrlKey || e.altKey) return;
+			const tag = document.activeElement && document.activeElement.tagName;
+			if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+			if (e.key === 't' || e.key === 'T') {
+				toggleTheme();
+			}
+		});
+	})();
+</script>
+
 <style>
-	header {
-		width: var(--layout-max-width, 1240px);
-		max-width: calc(100% - 2em);
-		margin: 0 auto;
-		padding: 2rem 1rem 1.25rem 1rem;
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 40;
+		background: var(--bg-glass);
+		backdrop-filter: blur(16px);
+		-webkit-backdrop-filter: blur(16px);
 		border-bottom: 1px solid var(--border-color);
 	}
-	nav {
+	.nav-inner {
+		width: var(--layout-max-width, 1180px);
+		max-width: calc(100% - 2rem);
+		margin: 0 auto;
+		height: 4rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		flex-wrap: wrap;
 		gap: 1rem;
 	}
-	.title {
+	.brand-mark {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		text-decoration: none;
+	}
+	.brand-name {
 		font-family: var(--font-sans);
 		font-weight: 700;
-		font-size: 1.1rem;
+		font-size: 1.12rem;
 		color: var(--text-primary);
-		text-decoration: none;
-		letter-spacing: -0.02em;
+		letter-spacing: -0.03em;
 	}
-	.title:hover {
+	.brand-dot {
 		color: var(--accent);
+	}
+	.brand-badge {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		color: var(--text-muted);
+		background: var(--bg-subtle);
+		border: 1px solid var(--border-color);
+		padding: 0.15rem 0.5rem;
+		border-radius: 6px;
+	}
+	.nav-right {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
 	}
 	.internal-links {
 		display: flex;
-		gap: 1.25rem;
+		gap: 0.25rem;
 		align-items: center;
 	}
 	.internal-links :global(a),
 	.internal-links a {
 		font-family: var(--font-sans);
-		font-size: 0.92rem;
-		font-weight: 500;
+		font-size: 0.84rem;
+		font-weight: 600;
 		color: var(--text-secondary);
 		text-decoration: none;
-		transition: color 0.15s ease;
+		padding: 0.4rem 0.7rem;
+		border-radius: 10px;
+		transition: color 0.15s ease, background-color 0.15s ease;
 	}
 	.internal-links :global(a:hover),
 	.internal-links a:hover {
 		color: var(--text-primary);
+		background: var(--bg-subtle);
 	}
 	.internal-links :global(a.active) {
 		color: var(--accent);
-		font-weight: 600;
+		background: var(--accent-soft);
+	}
+	.portfolio-pill {
+		background: var(--text-primary) !important;
+		color: var(--bg-primary) !important;
+		margin-left: 0.25rem;
+	}
+	.portfolio-pill:hover {
+		opacity: 0.9;
+	}
+	.theme-toggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.15rem;
+		height: 2.15rem;
+		border-radius: 10px;
+		border: 1px solid var(--border-color);
+		background: var(--bg-secondary);
+		color: var(--text-primary);
+		cursor: pointer;
+		transition: border-color 0.15s ease, background-color 0.15s ease;
+		flex-shrink: 0;
+	}
+	.theme-toggle:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	:global(:root[data-theme='dark']) .icon-moon {
+		display: none;
+	}
+	:global(:root:not([data-theme='dark'])) .icon-sun {
+		display: none;
+	}
+
+	@media (max-width: 640px) {
+		.brand-badge,
+		.hide-xs {
+			display: none;
+		}
+		.nav-inner {
+			gap: 0.5rem;
+		}
+		.nav-right {
+			gap: 0.4rem;
+		}
+		.internal-links {
+			gap: 0.1rem;
+		}
+		.internal-links :global(a),
+		.internal-links a {
+			padding: 0.32rem 0.45rem;
+			font-size: 0.74rem;
+		}
+		.portfolio-pill {
+			margin-left: 0.1rem;
+		}
+		.theme-toggle {
+			width: 1.95rem;
+			height: 1.95rem;
+		}
 	}
 </style>
